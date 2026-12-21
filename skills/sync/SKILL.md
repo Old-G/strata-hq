@@ -33,8 +33,8 @@ only the prose they cannot. Never edit a member project from here.
    remote by default; push only if the owner asked.
 
 **verify:** a second `python3 scripts/hq_sync.py` reports `created: []`, `updated: []`,
-`needs_summary: []`; `git status --short` in HQ is clean after the commit; no member project's
-`git status` changed.
+`needs_summary: []`; `git status --short -- registry.yaml projects groups wiki/index.md` (the files the sync writes) is clean after the commit —
+other changes in HQ are not the sync's and do not count; no member project's `git status` changed.
 
 ## Do NOT use when
 

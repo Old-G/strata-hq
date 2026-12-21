@@ -28,7 +28,8 @@ project (`/strata:wiki-ingest`, `/strata:audit`).
    so in one line.
 
 **verify:** a second `python3 scripts/hq_garden.py` reports `"changed": false`; `git status
---short` in HQ is clean; no member project's `git status` or HEAD changed.
+--short -- registry.yaml projects groups wiki/index.md wiki/garden.md wiki/log.md` (the files the sync and the gardener write) is
+clean — other changes in HQ do not count; no member project's `git status` or HEAD changed.
 
 ## Do NOT use when
 

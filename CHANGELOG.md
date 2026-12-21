@@ -2,6 +2,12 @@
 
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
 
+## [0.9.2] — 2026-12-21
+
+### Fixed
+- `sync` and `garden` verify asked for a clean `git status --short` of the whole HQ, which cannot pass in an HQ
+  with other work in progress. They now check only the files they write.
+
 ## [0.9.1] — 2026-11-05
 
 ### Security

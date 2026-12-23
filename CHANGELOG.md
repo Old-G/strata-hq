@@ -8,6 +8,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); version
 - `sync` and `garden` commit and verify only the files the current run wrote, listed by path from the scripts'
   JSON. Verify checked all of `projects/` and `groups/`, so an owner's draft in a page the run left alone failed it.
 - `sync` verify now covers `wiki/log.md`, which the sync writes too.
+- The brain test runs on Linux: two `sed -i ''` calls worked on macOS only and kept CI red.
 
 ## [0.9.2] — 2026-12-21
 

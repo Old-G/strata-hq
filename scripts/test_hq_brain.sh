@@ -290,11 +290,11 @@ printf 'brain_language: "Russian"\n' >> "$HQ/hq.yaml"
 check "--doc re-distills exactly that chat" "$(brain atoms --source claude --doc "$cid" | tail -n 1 | grep -o '^atoms: 1 chats, 2 kept')" "atoms: 1 chats, 2 kept"
 printf 'brain_verify: false\n' >> "$HQ/hq.yaml"
 check "brain_verify: false skips the checker (one call, its «Bob» atom kept)" "$(brain atoms --source claude --doc "$cid" | tail -n 1 | grep -o '1 chats, 3 kept.*1 model calls' | sed 's/,.*·//')" "1 chats 1 model calls"
-sed -i '' '/^brain_verify: false$/d' "$HQ/hq.yaml"
+sed -i.bak '/^brain_verify: false$/d' "$HQ/hq.yaml" && rm -f "$HQ/hq.yaml.bak"
 printf 'brain_verify_model: "python3 %s/model.py --checker"\n' "$WORK" >> "$HQ/hq.yaml"
 brain atoms --source claude --doc "$cid" >/dev/null
 check "brain_verify_model runs the checker with its own command" "$(grep -c 'checker-command' "$PROMPT_LOG")" 1
-sed -i '' '/^brain_verify_model:/d' "$HQ/hq.yaml"
+sed -i.bak '/^brain_verify_model:/d' "$HQ/hq.yaml" && rm -f "$HQ/hq.yaml.bak"
 check "brain_language sets the claims' language (the three runs above)" "$(grep -c 'one self-contained sentence in Russian' "$PROMPT_LOG")" 3
 check "--doc with an unknown id distills nothing" "$(brain atoms --source claude --doc 999999999 | tail -n 1 | grep -o '^atoms: 0 chats')" "atoms: 0 chats"
 printf 'brain_owner: "Ann"\nbrain_relay_markers:\n  - "Continue from"\n' >> "$HQ/hq.yaml"

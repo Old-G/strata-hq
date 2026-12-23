@@ -138,6 +138,39 @@ out="$(python3 "$HQ2/scripts/hq_sync.py" --hq "$HQ2")"
 check "second run: group pages unchanged, notes kept" "$(printf '%s' "$out" | jq_ groups_updated) $(grep -c 'My own note' "$HQ2/groups/fixture-group.md")" "[] 1"
 check "…and nothing in HQ rewritten" "$(cd "$HQ2" && find . -type f -exec cksum {} + | sort)" "$before"
 
+echo "== hq sync: the reports name every file the run wrote =="
+# The rule of skills/sync/SKILL.md step 5, over the JSON lines of one run's scripts.
+run_files() { python3 -c '
+import json, sys
+files = set()
+for d in map(json.loads, sys.stdin):
+    if "archived_pages" in d:  # hq_registry.py
+        files |= {"registry.yaml"} if d["changed"] else set()
+        files |= {f"projects/{x}{s}.md" for s in d["archived_pages"] for x in ("", "_archive/")}
+        continue
+    pages = {f"projects/{s}.md" for s in d["created"] + d["updated"]}
+    pages |= {f"groups/{g}.md" for g in d["groups_created"] + d["groups_updated"]}
+    pages |= {"wiki/index.md"} if d["index_changed"] else set()
+    files |= pages | ({"wiki/log.md"} if pages else set())
+print("\n".join(sorted(files)))'; }
+dirty() { G "$1" status --porcelain --untracked-files=all --no-renames | cut -c4- | sort; }
+base()  { git init -q -b main "$1" && G "$1" add -A && G "$1" commit -q -m "base"; }
+
+grep -v '/code/notes' "$HQ/hq.yaml" > "$WORK/hq.yaml" && cp "$WORK/hq.yaml" "$HQ/hq.yaml"
+base "$HQ"
+files="$({ python3 "$HQ/scripts/hq_registry.py" --hq "$HQ"; sync; } | run_files)"
+check "a removed project and a moved one: every file written is named" "$files" "$(dirty "$HQ")"
+check "…the archived page is among them" "$(printf '%s\n' "$files" | grep -c '_archive/notes.md')" 1
+
+base "$HQ2"
+printf 'A draft the owner has not committed.\n' >> "$HQ2/groups/fixture-group.md"
+printf 'Another draft.\n' >> "$HQ2/projects/api.md"
+printf 'more\n' >> "$WORK/code/web/app.ts"; G "$WORK/code/web" commit -q -am "feat: made-up third change"
+files="$(python3 "$HQ2/scripts/hq_sync.py" --hq "$HQ2" | run_files)"
+check "owner drafts in pages the run left alone are not the run's files" "$files" "$(printf 'projects/web.md\nwiki/log.md')"
+printf '%s\n' "$files" | G "$HQ2" commit -q -m "sync" --pathspec-from-file=-
+check "after the commit only the owner's drafts are left" "$(dirty "$HQ2" | tr '\n' ' ')" "groups/fixture-group.md projects/api.md "
+
 echo
 echo "HQ sync: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

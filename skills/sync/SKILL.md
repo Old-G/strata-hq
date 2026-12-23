@@ -29,12 +29,19 @@ only the prose they cannot. Never edit a member project from here.
    written as open questions under the gaps section, never guessed.
 5. **Index.** Re-run `python3 scripts/hq_sync.py` once so `wiki/index.md` picks up the new titles
    (it rewrites nothing else when the pages did not move).
-6. **Commit** in HQ if it is a git repo, by its own rules — one commit for the sync. HQ has no
-   remote by default; push only if the owner asked.
+   **The run's files** — list them now from the JSON of every script run above, by exact path:
+   `registry.yaml` if the registry said `changed`; `projects/<slug>.md` and
+   `projects/_archive/<slug>.md` for each of its `archived_pages`; `projects/<slug>.md` for each
+   `created` / `updated`; `groups/<group>.md` for each `groups_created` / `groups_updated`;
+   `wiki/index.md` if `index_changed`; `wiki/log.md` if any page, group or the index changed.
+   Never a whole directory: a page the run left alone may hold the owner's uncommitted draft.
+6. **Commit** in HQ if it is a git repo, by its own rules — one commit for the sync, only the
+   run's files. HQ has no remote by default; push only if the owner asked.
 
 **verify:** a second `python3 scripts/hq_sync.py` reports `created: []`, `updated: []`,
-`needs_summary: []`; `git status --short -- registry.yaml projects groups wiki/index.md` (the files the sync writes) is clean after the commit —
-other changes in HQ are not the sync's and do not count; no member project's `git status` changed.
+`needs_summary: []`; `git status --short -- <the run's files>` (step 5; the run wrote none → skip
+this check, an empty list would check all of HQ) is clean after the commit — other changes in HQ
+are not the sync's and do not count; no member project's `git status` changed.
 
 ## Do NOT use when
 

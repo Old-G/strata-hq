@@ -22,14 +22,15 @@ project (`/strata:wiki-ingest`, `/strata:audit`).
    default branch, not whatever branch the checkout is parked on. It owns `wiki/garden.md` whole and appends
    to `wiki/log.md` only when the report changed.
 4. **Commit** in HQ, by its own rules, only if the sync or the gardener changed something — one
-   commit, e.g. `chore(garden): stale 2, owed 1, drift 1, no wiki 3, quiet 5`. Push only if the owner asked.
+   commit, only the run's files (listed in sync step 5, plus `wiki/garden.md` and `wiki/log.md` if
+   the gardener said `changed`), e.g. `chore(garden): stale 2, owed 1, drift 1, no wiki 3, quiet 5`. Push only if the owner asked.
 5. **Report** in a few lines: what the sync changed, then the findings that are new since the last
    report (from the commit's diff of `wiki/garden.md`), each with its project. Nothing new → say
    so in one line.
 
 **verify:** a second `python3 scripts/hq_garden.py` reports `"changed": false`; `git status
---short -- registry.yaml projects groups wiki/index.md wiki/garden.md wiki/log.md` (the files the sync and the gardener write) is
-clean — other changes in HQ do not count; no member project's `git status` or HEAD changed.
+--short -- <the run's files>` (step 4; the run wrote none → skip this check, an empty list would
+check all of HQ) is clean — other changes in HQ do not count; no member project's `git status` or HEAD changed.
 
 ## Do NOT use when
 

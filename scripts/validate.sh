@@ -28,6 +28,11 @@ for path in sorted(glob.glob("skills/*/SKILL.md")):
     if not desc or len(desc) > 1024: problems.append("description missing or > 1024 chars")
     if not re.search(r"[Ѐ-ӿ]", desc): problems.append("no Russian trigger")
     if "## Do NOT use when" not in text: problems.append("no '## Do NOT use when'")
+    # A whole directory in a verify pathspec also counts pages where only the owner has edits.
+    for spec in re.findall(r"`git\s+status\s+--short([^`]*)`", text):
+        paths = spec.split("--", 1)[1].split() if "--" in spec else []
+        if not paths or {p.rstrip("/") for p in paths} & {".", "projects", "groups", "wiki"}:
+            problems.append("verify checks more than the files the run wrote")
     if problems: print(f"  {path}: {', '.join(problems)}", file=sys.stderr); bad = True
 sys.exit(1 if bad else 0)
 PY
